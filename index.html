@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8f454f">
+  <title>Weekly Planner — small steps, big dreams</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wine: #5c2a2e;
+      --wine-soft: #81454b;
+      --rose: #f5e6e4;
+      --rose-deep: #ebcfce;
+      --pink: #e8aeb5;
+      --pink-light: #f7dadd;
+      --cream: #fffaf7;
+      --line: #c99498;
+      --shadow: 0 15px 38px #56252d26, 0 3px 8px #56252d12;
+      --round: 27px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 0;
+      color: var(--wine);
+      background-color: #b86f78;
+      background-image:
+        linear-gradient(90deg, #f1c8cc 50%, transparent 50%),
+        linear-gradient(#f1c8cc 50%, transparent 50%),
+        linear-gradient(90deg, transparent 50%, #934850 50%),
+        linear-gradient(transparent 50%, #934850 50%);
+      background-size: 34px 34px;
+      background-position: 0 0, 0 0, 17px 17px, 17px 17px;
+      font-family: "Quicksand", sans-serif;
+    }
+
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid #c46b78;
+      outline-offset: 2px;
+    }
+
+    .page-shell { width: min(1540px, 100%); margin: auto; padding: 28px clamp(14px, 3vw, 42px) 25px; position: relative; }
+    .ribbon { position: absolute; z-index: 3; left: 19px; top: 16px; font-size: clamp(2.5rem, 5vw, 4.3rem); filter: drop-shadow(0 5px 5px #5c2a2e30); transform: rotate(-12deg); }
+    .sticker { position: absolute; pointer-events: none; user-select: none; z-index: 1; filter: drop-shadow(0 3px 3px #54252b29); }
+    .sticker.star-one { top: 168px; left: 2px; color: #ffe4a8; font-size: 1.8rem; transform: rotate(-13deg); }
+    .sticker.heart-one { top: 470px; right: 3px; color: #f7c9d0; font-size: 1.8rem; transform: rotate(12deg); }
+    .sticker.star-two { bottom: 177px; left: 3px; color: #fff0bc; font-size: 1.6rem; }
+
+    .top-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 10px 14px; padding: 14px 18px; margin: 0 auto 21px;
+      max-width: 1290px; border: 1px solid #ffffff91; border-radius: 22px;
+      background: #fff7f1e8; box-shadow: var(--shadow);
+    }
+    .control-group { display: flex; align-items: center; gap: 7px; }
+    .control-label { font: 900 .68rem "Nunito", sans-serif; letter-spacing: .12em; white-space: nowrap; }
+    .top-controls select, .top-controls input[type="date"] {
+      border: 1px solid #d5a4a5; border-radius: 12px; background: #fffaf7;
+      padding: 8px 10px; font-weight: 700; font-size: .83rem; min-height: 38px;
+    }
+    .nav-button, .view-button, .soft-button {
+      border: 1px solid #c98e94; border-radius: 12px; background: var(--rose);
+      padding: 8px 12px; font-weight: 800; transition: .18s ease;
+    }
+    .nav-button { min-width: 38px; font-size: 1rem; padding: 8px 10px; }
+    .nav-button:hover, .view-button:hover, .soft-button:hover { background: var(--pink-light); transform: translateY(-1px); }
+    .view-switch { display: flex; gap: 5px; padding: 4px; background: #f1d8d7; border-radius: 14px; }
+    .view-button { border-color: transparent; background: transparent; padding: 7px 11px; }
+    .view-button[aria-pressed="true"] { background: var(--wine); color: white; }
+    .month-focus-wrap { display: flex; align-items: center; gap: 7px; flex-basis: 100%; justify-content: center; }
+    .month-focus-wrap label { font: 900 .65rem "Nunito", sans-serif; letter-spacing: .12em; }
+    .month-focus-wrap input { width: min(360px, 70vw); border: 0; border-bottom: 1px dashed var(--line); background: transparent; padding: 6px 5px; }
+    .saved-status { min-width: 78px; color: #7d5454; font-size: .7rem; font-weight: 700; text-align: center; }
+
+    .planner-card { position: relative; overflow: hidden; padding: clamp(17px, 2.4vw, 33px); background: var(--rose); border: 1px solid #fff9f5; border-radius: 38px; box-shadow: 0 20px 55px #4e202843, inset 0 1px #ffffffc9; }
+    .planner-header {
+      width: min(760px, 100%); margin: 2px auto 24px; padding: 20px 28px 17px;
+      position: relative; text-align: center; background: #fff9f5;
+      border: 2px solid #d5a0a2; border-radius: 48% 48% 32px 32px / 34% 34% 25px 25px;
+      box-shadow: 0 8px 18px #6c323317, inset 0 0 0 5px #f7e8e4;
+    }
+    .header-bow { position: absolute; top: 12px; left: 25px; font-size: 1.7rem; transform: rotate(-15deg); }
+    .weekly-script { font: 700 clamp(2.4rem, 5vw, 4.2rem)/.87 "Caveat", cursive; color: #9c5d64; }
+    .planner-title { margin-top: 5px; font: 900 clamp(1.7rem, 4vw, 2.65rem)/1 "Nunito", sans-serif; letter-spacing: .18em; }
+    .header-tagline { margin: 5px 0 11px; font: 600 1.45rem "Caveat", cursive; color: #9d6469; }
+    .week-of { display: inline-flex; gap: 9px; align-items: center; padding: 6px 13px; border: 1px dashed #c98e94; border-radius: 10px; background: #fff; }
+    .week-of strong { font: 900 .65rem "Nunito", sans-serif; letter-spacing: .13em; }
+    .week-of span { font-size: .78rem; font-weight: 700; }
+
+    .section-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 13px; font: 900 .91rem "Nunito", sans-serif; letter-spacing: .11em; }
+    .section-heading::after { content: ""; height: 1px; flex: 1; background: #c99599; }
+    .panel { padding: 19px; background: #fffaf7d9; border: 1px solid #e2c2c0; border-radius: var(--round); box-shadow: 0 5px 15px #592a2c0d; }
+    .week-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 19px; }
+    .left-stack { display: grid; gap: 18px; align-content: start; }
+    .priority-list { display: grid; gap: 8px; }
+    .line-item { display: grid; grid-template-columns: 24px minmax(0, 1fr) 22px; align-items: center; gap: 8px; min-height: 33px; }
+    .line-item .number { font: 800 .77rem "Nunito", sans-serif; color: #a56d72; text-align: center; }
+    .line-input { width: 100%; min-width: 0; border: 0; border-bottom: 1px solid #d4afb0; padding: 5px 3px; background: transparent; font-size: .83rem; }
+    .line-input::placeholder, textarea::placeholder { color: #b48d8f; opacity: .9; }
+    input[type="checkbox"] { width: 17px; height: 17px; accent-color: #9b5961; cursor: pointer; }
+    .todo-list { display: grid; gap: 5px; }
+    .todo-row { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 9px; }
+    .todo-row .line-input { padding: 5px 2px; }
+    .todo-add { margin-top: 10px; border: 0; background: transparent; color: #875058; font-size: .78rem; font-weight: 800; }
+    .todo-add:hover { text-decoration: underline; }
+
+    .week-days { display: grid; gap: 8px; }
+    .day-row { display: grid; grid-template-columns: 66px minmax(0, 1fr) 84px; gap: 10px; align-items: center; padding: 6px; border: 1px solid transparent; border-radius: 13px; transition: .15s ease; }
+    .day-row.is-selected { border-color: #c88990; background: #fbe9e8; box-shadow: 0 3px 9px #8f454f12; }
+    .day-chip { border: 0; border-radius: 9px; padding: 8px 5px; color: var(--wine); font: 900 .72rem "Nunito", sans-serif; letter-spacing: .08em; }
+    .day-chip:hover { filter: brightness(.97); }
+    .day-row:nth-child(1) .day-chip, .day-row:nth-child(5) .day-chip { background: #efd1d4; }
+    .day-row:nth-child(2) .day-chip, .day-row:nth-child(6) .day-chip { background: #e7d8ed; }
+    .day-row:nth-child(3) .day-chip, .day-row:nth-child(7) .day-chip { background: #e3d8c8; }
+    .day-row:nth-child(4) .day-chip { background: #d7e5df; }
+    .day-date { display: block; margin-top: 2px; font-size: .61rem; font-weight: 600; opacity: .78; letter-spacing: 0; }
+    .day-open { border: 1px solid #ddb5b7; border-radius: 9px; background: #fffaf7; padding: 7px 5px; font-size: .66rem; font-weight: 800; }
+    .day-open:hover { background: #f5dede; }
+    .selected-day-label { margin: 12px 0 0; color: #98646a; font: 600 1.2rem "Caveat", cursive; text-align: right; }
+
+    .widgets { display: grid; grid-template-columns: 1.13fr .9fr 1.15fr .82fr 1.08fr; gap: 13px; margin-top: 19px; align-items: stretch; }
+    .widget { min-width: 0; padding: 15px; }
+    .widget .section-heading { font-size: .73rem; margin-bottom: 10px; letter-spacing: .1em; }
+    .notes-area { width: 100%; min-height: 136px; resize: vertical; border: 0; padding: 6px; line-height: 23px; font-size: .78rem; background-color: #fffaf7; background-image: linear-gradient(#fffaf7 22px, transparent 22px), linear-gradient(90deg, #e5c7c4 1px, transparent 1px), linear-gradient(#e5c7c4 1px, transparent 1px); background-size: 100% 23px, 18px 23px, 18px 23px; }
+    .water-drops { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px 3px; justify-items: center; padding: 7px 0 4px; }
+    .drop { border: 0; padding: 1px; background: transparent; color: #d5b3b6; font-size: 1.35rem; line-height: 1; transition: transform .15s, color .15s; }
+    .drop:hover { transform: translateY(-2px); }
+    .drop[aria-pressed="true"] { color: #9e5963; }
+    .script-note { margin: 5px 0 0; text-align: center; font: 600 1.08rem "Caveat", cursive; color: #9c6067; }
+    .meals-list { display: grid; gap: 7px; }
+    .meal-row { display: grid; grid-template-columns: 57px minmax(0, 1fr); gap: 5px; align-items: center; }
+    .meal-row label { font: 900 .59rem "Nunito", sans-serif; letter-spacing: .07em; }
+    .meal-row input { width: 100%; min-width: 0; border: 0; border-bottom: 1px solid #d4afb0; background: transparent; padding: 4px 1px; font-size: .72rem; }
+    .mood-list { display: flex; justify-content: space-between; gap: 2px; padding-top: 14px; }
+    .mood { display: grid; gap: 4px; justify-items: center; border: 2px solid transparent; border-radius: 12px; background: transparent; padding: 5px 3px; font-size: 1.38rem; }
+    .mood small { font-size: .53rem; font-weight: 800; }
+    .mood[aria-pressed="true"] { border-color: #d4a0a4; background: #f8e4e3; }
+    .gratitude-list { display: grid; gap: 5px; }
+    .gratitude-row { display: grid; grid-template-columns: 18px minmax(0,1fr); gap: 5px; align-items: center; }
+    .gratitude-row span { font: 800 .7rem "Nunito", sans-serif; text-align: center; color: #aa747a; }
+    .gratitude-row input { width: 100%; min-width: 0; border: 0; border-bottom: 1px solid #d4afb0; background: transparent; padding: 4px 1px; font-size: .7rem; }
+
+    .day-view { display: none; }
+    body[data-view="day"] .week-grid, body[data-view="day"] .widgets { display: none; }
+    body[data-view="day"] .day-view { display: grid; grid-template-columns: 1.1fr .9fr; gap: 17px; }
+    .day-view .panel { min-height: 100%; }
+    .day-view .daily-top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 18px; }
+    .daily-date-title { margin: 0; font: 700 2rem "Caveat", cursive; }
+    .agenda { display: grid; gap: 0; }
+    .agenda-row { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 43px; }
+    .agenda-row span { color: #98646a; font: 800 .7rem "Nunito", sans-serif; }
+    .agenda-row input { width: 100%; border: 0; border-bottom: 1px solid #d6b3b2; padding: 7px 2px; background: transparent; font-size: .8rem; }
+    .daily-side { display: grid; gap: 14px; align-content: start; }
+    .daily-priorities { display: grid; gap: 7px; }
+    .daily-check { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 9px; align-items: center; }
+    .daily-check input[type="text"] { border: 0; border-bottom: 1px solid #d6b3b2; padding: 6px 2px; background: transparent; }
+    .daily-extra-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .daily-notes { min-height: 95px; background-image: repeating-linear-gradient(transparent 0 23px, #dfc3c2 23px 24px); }
+    .footer { margin: 21px 0 0; text-align: center; color: #fff5ed; text-shadow: 0 2px 5px #54252b9c; font: 700 1.8rem "Caveat", cursive; }
+    .footer .tiny-heart { font: 1rem sans-serif; vertical-align: middle; }
+    .utility-row { display: flex; justify-content: center; gap: 9px; margin-top: 10px; }
+    .utility-row .soft-button { padding: 7px 10px; background: #fff8f3ed; font-size: .7rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 1050px) {
+      .widgets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .widget.notes { grid-column: span 2; }
+      .widget.gratitude { grid-column: span 2; }
+    }
+    @media (max-width: 720px) {
+      .page-shell { padding: 14px 10px 20px; }
+      .ribbon { left: 9px; top: 7px; font-size: 2.7rem; }
+      .top-controls { justify-content: flex-start; margin-bottom: 13px; padding: 12px; gap: 9px; }
+      .control-group { flex: 1 1 auto; }
+      .month-focus-wrap { justify-content: flex-start; flex-wrap: wrap; }
+      .month-focus-wrap input { width: 100%; min-width: 0; }
+      .planner-card { padding: 15px 12px; border-radius: 28px; }
+      .planner-header { margin-top: 15px; padding: 23px 17px 15px; }
+      .header-bow { top: 8px; left: 12px; font-size: 1.35rem; }
+      .week-grid { grid-template-columns: 1fr; gap: 14px; }
+      .widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 13px; }
+      .widget, .widget.notes, .widget.gratitude { grid-column: auto; }
+      .widget.notes { grid-column: 1 / -1; }
+      body[data-view="day"] .day-view { grid-template-columns: 1fr; }
+      .day-view .daily-top { grid-column: auto; }
+      .daily-extra-grid { grid-template-columns: 1fr; }
+      .sticker.star-one { left: -3px; top: 195px; font-size: 1.2rem; }
+      .sticker.heart-one { right: 5px; top: 580px; font-size: 1.3rem; }
+    }
+    @media (max-width: 430px) {
+      .control-group { gap: 5px; }
+      .top-controls select, .top-controls input[type="date"] { padding: 7px 6px; font-size: .75rem; }
+      .control-group:nth-child(3) { flex-wrap: wrap; }
+      .control-group input[type="date"] { width: 120px; }
+      .view-button { padding: 7px 8px; font-size: .72rem; }
+      .day-row { grid-template-columns: 57px minmax(0, 1fr) 73px; gap: 6px; padding: 4px; }
+      .day-open { font-size: .6rem; }
+      .widgets { grid-template-columns: 1fr 1fr; }
+      .widget { padding: 12px; }
+      .widget.meals, .widget.mood, .widget.gratitude { grid-column: 1 / -1; }
+      .meal-row { grid-template-columns: 68px minmax(0,1fr); }
+      .mood-list { justify-content: space-around; }
+      .ribbon { font-size: 2.2rem; }
+    }
+    @media print {
+      @page { size: landscape; margin: 9mm; }
+      body { background: white !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .page-shell { width: 100%; padding: 0; }
+      .top-controls, .utility-row, .ribbon, .sticker, .day-open, .todo-add { display: none !important; }
+      .planner-card { box-shadow: none; border: 1px solid #b98489; padding: 12px; }
+      .planner-header { margin: 0 auto 12px; padding: 10px; }
+      .panel { box-shadow: none; break-inside: avoid; padding: 10px; }
+      .week-grid { grid-template-columns: .92fr 1.08fr !important; }
+      .widgets { grid-template-columns: repeat(5, 1fr) !important; }
+      body[data-view="day"] .week-grid, body[data-view="day"] .widgets { display: none !important; }
+      body[data-view="day"] .day-view { display: grid !important; grid-template-columns: 1.1fr .9fr !important; }
+      .footer { color: var(--wine); text-shadow: none; }
+      input, textarea { color: #2e1719 !important; }
+    }
+  </style>
+</head>
+<body data-view="week">
+  <main class="page-shell">
+    <span class="ribbon" aria-hidden="true">🎀</span>
+    <span class="sticker star-one" aria-hidden="true">✦</span>
+    <span class="sticker heart-one" aria-hidden="true">♥</span>
+    <span class="sticker star-two" aria-hidden="true">✧</span>
+
+    <nav class="top-controls" aria-label="Navigazione planner">
+      <div class="control-group">
+        <label class="control-label" for="month-select">MESE</label>
+        <select id="month-select" aria-label="Seleziona mese"></select>
+      </div>
+      <div class="control-group">
+        <label class="control-label" for="year-select">ANNO</label>
+        <select id="year-select" aria-label="Seleziona anno"></select>
+      </div>
+      <div class="control-group">
+        <button class="nav-button" id="prev-week" type="button" aria-label="Settimana precedente">‹</button>
+        <label class="control-label" for="week-date">WEEK OF:</label>
+        <input id="week-date" type="date" aria-label="Scegli una data della settimana">
+        <button class="nav-button" id="next-week" type="button" aria-label="Settimana successiva">›</button>
+      </div>
+      <div class="view-switch" role="group" aria-label="Modalità di visualizzazione">
+        <button class="view-button" type="button" data-view-button="week" aria-pressed="true">Settimana</button>
+        <button class="view-button" type="button" data-view-button="day" aria-pressed="false">Giorno</button>
+      </div>
+      <span class="saved-status" id="saved-status" aria-live="polite">Salvato ♡</span>
+      <div class="month-focus-wrap">
+        <label for="month-focus">INTENZIONE DEL MESE</label>
+        <input id="month-focus" type="text" data-persist="month" data-key="focus" placeholder="Una cosa bella da coltivare questo mese…">
+      </div>
+    </nav>
+
+    <section class="planner-card" aria-label="Weekly Planner">
+      <header class="planner-header">
+        <span class="header-bow" aria-hidden="true">🎀</span>
+        <div class="weekly-script">Weekly</div>
+        <div class="planner-title">PLANNER</div>
+        <p class="header-tagline">small steps, big dreams</p>
+        <div class="week-of"><strong>WEEK OF:</strong><span id="week-label"></span></div>
+      </header>
+
+      <div class="week-grid">
+        <div class="left-stack">
+          <section class="panel">
+            <h2 class="section-heading">THIS WEEK'S PRIORITIES</h2>
+            <div class="priority-list">
+              <label class="line-item"><span class="number">1</span><input class="line-input" type="text" data-persist="week" data-key="priority-1" aria-label="Priorità 1"><input type="checkbox" data-persist="week" data-key="priority-check-1" aria-label="Completa priorità 1"></label>
+              <label class="line-item"><span class="number">2</span><input class="line-input" type="text" data-persist="week" data-key="priority-2" aria-label="Priorità 2"><input type="checkbox" data-persist="week" data-key="priority-check-2" aria-label="Completa priorità 2"></label>
+              <label class="line-item"><span class="number">3</span><input class="line-input" type="text" data-persist="week" data-key="priority-3" aria-label="Priorità 3"><input type="checkbox" data-persist="week" data-key="priority-check-3" aria-label="Completa priorità 3"></label>
+              <label class="line-item"><span class="number">4</span><input class="line-input" type="text" data-persist="week" data-key="priority-4" aria-label="Priorità 4"><input type="checkbox" data-persist="week" data-key="priority-check-4" aria-label="Completa priorità 4"></label>
+              <label class="line-item"><span class="number">5</span><input class="line-input" type="text" data-persist="week" data-key="priority-5" aria-label="Priorità 5"><input type="checkbox" data-persist="week" data-key="priority-check-5" aria-label="Completa priorità 5"></label>
+            </div>
+          </section>
+          <section class="panel">
+            <h2 class="section-heading">TO-DO LIST</h2>
+            <div class="todo-list" id="todo-list"></div>
+            <button type="button" class="todo-add" id="add-todo">＋ Aggiungi una voce</button>
+          </section>
+        </div>
+
+        <section class="panel">
+          <h2 class="section-heading">MY WEEK</h2>
+          <div class="week-days" id="week-days"></div>
+          <p class="selected-day-label" id="selected-day-label"></p>
+        </section>
+      </div>
+
+      <section class="widgets" aria-label="Riepilogo settimanale">
+        <section class="panel widget notes">
+          <h2 class="section-heading">NOTES</h2>
+          <textarea class="notes-area" data-persist="week" data-key="notes" aria-label="Note settimanali" placeholder="Idee, appunti e promemoria…"></textarea>
+        </section>
+        <section class="panel widget water-widget">
+          <h2 class="section-heading">WATER INTAKE</h2>
+          <div class="water-drops" id="week-water" aria-label="Acqua bevuta questa settimana"></div>
+          <p class="script-note">hydrate for a happier you</p>
+        </section>
+        <section class="panel widget meals">
+          <h2 class="section-heading">MEALS</h2>
+          <div class="meals-list">
+            <div class="meal-row"><label for="meal-breakfast">BREAKFAST</label><input id="meal-breakfast" data-persist="week" data-key="meal-breakfast" type="text"></div>
+            <div class="meal-row"><label for="meal-lunch">LUNCH</label><input id="meal-lunch" data-persist="week" data-key="meal-lunch" type="text"></div>
+            <div class="meal-row"><label for="meal-dinner">DINNER</label><input id="meal-dinner" data-persist="week" data-key="meal-dinner" type="text"></div>
+            <div class="meal-row"><label for="meal-snacks">SNACKS</label><input id="meal-snacks" data-persist="week" data-key="meal-snacks" type="text"></div>
+          </div>
+        </section>
+        <section class="panel widget mood-widget">
+          <h2 class="section-heading">MOOD</h2>
+          <div class="mood-list" data-scope="week" data-key="mood" aria-label="Umore settimanale"></div>
+        </section>
+        <section class="panel widget gratitude">
+          <h2 class="section-heading">GRATITUDE</h2>
+          <div class="gratitude-list">
+            <label class="gratitude-row"><span>1.</span><input data-persist="week" data-key="gratitude-1" aria-label="Gratitudine 1" type="text"></label>
+            <label class="gratitude-row"><span>2.</span><input data-persist="week" data-key="gratitude-2" aria-label="Gratitudine 2" type="text"></label>
+            <label class="gratitude-row"><span>3.</span><input data-persist="week" data-key="gratitude-3" aria-label="Gratitudine 3" type="text"></label>
+            <label class="gratitude-row"><span>4.</span><input data-persist="week" data-key="gratitude-4" aria-label="Gratitudine 4" type="text"></label>
+            <label class="gratitude-row"><span>5.</span><input data-persist="week" data-key="gratitude-5" aria-label="Gratitudine 5" type="text"></label>
+          </div>
+        </section>
+      </section>
+
+      <section class="day-view" aria-label="Dettaglio giorno">
+        <div class="panel daily-top">
+          <h2 class="section-heading" style="margin:0; flex:1">MY DAY</h2>
+          <p class="daily-date-title" id="daily-date-title"></p>
+          <button type="button" class="soft-button" id="back-to-week">← Torna alla settimana</button>
+        </div>
+        <section class="panel">
+          <h2 class="section-heading">DAILY AGENDA</h2>
+          <div class="agenda" id="agenda"></div>
+        </section>
+        <div class="daily-side">
+          <section class="panel">
+            <h2 class="section-heading">TODAY'S PRIORITIES</h2>
+            <div class="daily-priorities">
+              <label class="daily-check"><input type="checkbox" data-persist="day" data-key="daily-priority-check-1"><input type="text" data-persist="day" data-key="daily-priority-1" aria-label="Priorità giornaliera 1"></label>
+              <label class="daily-check"><input type="checkbox" data-persist="day" data-key="daily-priority-check-2"><input type="text" data-persist="day" data-key="daily-priority-2" aria-label="Priorità giornaliera 2"></label>
+              <label class="daily-check"><input type="checkbox" data-persist="day" data-key="daily-priority-check-3"><input type="text" data-persist="day" data-key="daily-priority-3" aria-label="Priorità giornaliera 3"></label>
+            </div>
+          </section>
+          <div class="daily-extra-grid">
+            <section class="panel">
+              <h2 class="section-heading">WATER</h2>
+              <div class="water-drops" id="day-water" aria-label="Acqua bevuta oggi"></div>
+              <p class="script-note">hydrate for a happier you</p>
+            </section>
+            <section class="panel">
+              <h2 class="section-heading">MOOD</h2>
+              <div class="mood-list" data-scope="day" data-key="mood" aria-label="Umore di oggi"></div>
+            </section>
+          </div>
+          <section class="panel">
+            <h2 class="section-heading">DAILY NOTES</h2>
+            <textarea class="line-input daily-notes" data-persist="day" data-key="notes" aria-label="Note giornaliere" placeholder="Cosa vuoi ricordare di oggi?"></textarea>
+          </section>
+        </div>
+      </section>
+
+      <p class="footer">better days are coming <span class="tiny-heart">♡</span> <span aria-hidden="true">✧</span></p>
+    </section>
+    <div class="utility-row">
+      <button type="button" class="soft-button" id="reset-current">Svuota questa settimana</button>
+      <button type="button" class="soft-button" id="print-planner">Stampa / Esporta PDF</button>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_PREFIX = "coquette-planner-v1";
+      const weekdayNames = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+      const weekdayLong = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
+      const monthNames = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+      const moods = [{ face: "😍", name: "Felice" }, { face: "😊", name: "Bene" }, { face: "😐", name: "Così così" }, { face: "🙁", name: "Giù" }, { face: "😭", name: "Triste" }];
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const monthSelect = $("#month-select");
+      const yearSelect = $("#year-select");
+      const datePicker = $("#week-date");
+      let selectedDate = new Date();
+      let selectedDayIndex = 0;
+      let activeView = "week";
+      let saveTimer;
+
+      function dateKey(date) {
+        return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+      }
+      function mondayOf(date) {
+        const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+        return monday;
+      }
+      function weekDates() {
+        const monday = mondayOf(selectedDate);
+        return weekdayNames.map((_, index) => {
+          const date = new Date(monday);
+          date.setDate(monday.getDate() + index);
+          return date;
+        });
+      }
+      function storageKey(scope, identifier) {
+        return `${STORAGE_PREFIX}:${scope}:${identifier}`;
+      }
+      function scopeIdentifier(scope) {
+        if (scope === "week") return dateKey(mondayOf(selectedDate));
+        if (scope === "day") return dateKey(weekDates()[selectedDayIndex]);
+        return `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}`;
+      }
+      function loadScope(scope) {
+        const raw = localStorage.getItem(storageKey(scope, scopeIdentifier(scope)));
+        if (!raw) return {};
+        try {
+          return JSON.parse(raw);
+        } catch (error) {
+          console.error(`Impossibile leggere i dati salvati (${scope}).`, error);
+          return {};
+        }
+      }
+      function persistField(element) {
+        const scope = element.dataset.persist;
+        const data = loadScope(scope);
+        data[element.dataset.key] = element.type === "checkbox" ? element.checked : element.value;
+        localStorage.setItem(storageKey(scope, scopeIdentifier(scope)), JSON.stringify(data));
+        flashSaved();
+      }
+      function flashSaved() {
+        const status = $("#saved-status");
+        status.textContent = "Salvato ♡";
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => { status.textContent = ""; }, 1600);
+      }
+      function loadInto(scope, root = document) {
+        const data = loadScope(scope);
+        $$(`[data-persist="${scope}"]`, root).forEach(element => {
+          const value = data[element.dataset.key];
+          if (element.type === "checkbox") element.checked = Boolean(value);
+          else element.value = value || "";
+        });
+        $$(`[data-scope="${scope}"]`, root).forEach(element => {
+          const selected = data[element.dataset.key];
+          $$("[data-mood]", element).forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mood === selected)));
+        });
+        $$(`[data-water-scope="${scope}"]`, root).forEach(element => {
+          const selected = data[element.dataset.key] || [];
+          $$("[data-drop]", element).forEach(button => button.setAttribute("aria-pressed", String(selected.includes(Number(button.dataset.drop)))));
+        });
+        if (scope === "week") {
+          const todoList = $("#todo-list");
+          const todos = data.todos || [{ text: "", done: false }, { text: "", done: false }, { text: "", done: false }, { text: "", done: false }, { text: "", done: false }];
+          todoList.replaceChildren();
+          todos.forEach((todo, index) => todoList.append(makeTodoRow(todo, index)));
+        }
+      }
+      function saveCollection(scope, key, readValue) {
+        const data = loadScope(scope);
+        data[key] = readValue();
+        localStorage.setItem(storageKey(scope, scopeIdentifier(scope)), JSON.stringify(data));
+        flashSaved();
+      }
+      function makeTodoRow(todo, index) {
+        const row = document.createElement("label");
+        row.className = "todo-row";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = Boolean(todo.done);
+        checkbox.setAttribute("aria-label", `Completa attività ${index + 1}`);
+        const input = document.createElement("input");
+        input.className = "line-input";
+        input.type = "text";
+        input.value = todo.text || "";
+        input.placeholder = `Attività ${index + 1}`;
+        input.setAttribute("aria-label", `Attività ${index + 1}`);
+        row.append(checkbox, input);
+        return row;
+      }
+      function saveTodos() {
+        const todos = $$(".todo-row", $("#todo-list")).map(row => ({
+          text: $("input[type='text']", row).value,
+          done: $("input[type='checkbox']", row).checked
+        }));
+        saveCollection("week", "todos", () => todos);
+      }
+      function addWaterButtons(container, scope) {
+        container.dataset.waterScope = scope;
+        container.dataset.key = "water";
+        container.replaceChildren();
+        for (let index = 0; index < 10; index++) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "drop";
+          button.textContent = "♥";
+          button.dataset.drop = String(index);
+          button.setAttribute("aria-label", `Bicchiere d'acqua ${index + 1}`);
+          button.setAttribute("aria-pressed", "false");
+          container.append(button);
+        }
+      }
+      function addMoodButtons(container, scope) {
+        container.replaceChildren();
+        moods.forEach((mood, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "mood";
+          button.dataset.mood = mood.name;
+          button.setAttribute("aria-label", mood.name);
+          button.setAttribute("aria-pressed", "false");
+          button.innerHTML = `<span aria-hidden="true">${mood.face}</span><small>${index + 1}</small>`;
+          container.append(button);
+        });
+      }
+      function makeWeekRows() {
+        const host = $("#week-days");
+        host.replaceChildren();
+        weekDates().forEach((date, index) => {
+          const row = document.createElement("div");
+          row.className = `day-row${index === selectedDayIndex ? " is-selected" : ""}`;
+          row.dataset.day = String(index);
+          const select = document.createElement("button");
+          select.type = "button";
+          select.className = "day-chip";
+          select.innerHTML = `${weekdayNames[index]}<span class="day-date">${date.getDate()} ${monthNames[date.getMonth()].slice(0, 3)}</span>`;
+          select.setAttribute("aria-label", `Seleziona ${weekdayLong[index]} ${date.getDate()} ${monthNames[date.getMonth()]}`);
+          const summary = document.createElement("input");
+          summary.type = "text";
+          summary.className = "line-input";
+          summary.dataset.persist = "week";
+          summary.dataset.key = `day-${index}`;
+          summary.setAttribute("aria-label", `Piano per ${weekdayLong[index]}`);
+          summary.placeholder = "Un piano per oggi…";
+          const open = document.createElement("button");
+          open.type = "button";
+          open.className = "day-open";
+          open.textContent = "Apri giorno ↗";
+          open.setAttribute("aria-label", `Apri il dettaglio di ${weekdayLong[index]}`);
+          row.append(select, summary, open);
+          host.append(row);
+        });
+        $("#selected-day-label").textContent = `♡ ${weekdayLong[selectedDayIndex]}, ${weekDates()[selectedDayIndex].getDate()} ${monthNames[weekDates()[selectedDayIndex].getMonth()]}`;
+      }
+      function formatDate(date, options) {
+        return new Intl.DateTimeFormat("it-IT", options).format(date);
+      }
+      function updateDateControls() {
+        const monday = mondayOf(selectedDate);
+        datePicker.value = dateKey(monday);
+        $("#week-label").textContent = `${formatDate(monday, { day: "numeric", month: "short" })} – ${formatDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6), { day: "numeric", month: "short", year: "numeric" })}`;
+        monthSelect.value = String(selectedDate.getMonth());
+        yearSelect.value = String(selectedDate.getFullYear());
+      }
+      function renderAgenda() {
+        const agenda = $("#agenda");
+        agenda.replaceChildren();
+        for (let hour = 7; hour <= 21; hour++) {
+          const row = document.createElement("label");
+          row.className = "agenda-row";
+          const time = document.createElement("span");
+          time.textContent = `${String(hour).padStart(2, "0")}:00`;
+          const input = document.createElement("input");
+          input.type = "text";
+          input.dataset.persist = "day";
+          input.dataset.key = `agenda-${hour}`;
+          input.setAttribute("aria-label", `Attività alle ${String(hour).padStart(2, "0")}:00`);
+          row.append(time, input);
+          agenda.append(row);
+        }
+      }
+      function render() {
+        updateDateControls();
+        makeWeekRows();
+        loadInto("week");
+        loadInto("month");
+        renderAgenda();
+        $("#daily-date-title").textContent = formatDate(weekDates()[selectedDayIndex], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        loadInto("day");
+        document.body.dataset.view = activeView;
+        $$("[data-view-button]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.viewButton === activeView)));
+        $("#reset-current").textContent = activeView === "day" ? "Svuota questo giorno" : "Svuota questa settimana";
+      }
+      function initializeControls() {
+        monthNames.forEach((name, index) => {
+          const option = document.createElement("option");
+          option.value = String(index);
+          option.textContent = name;
+          monthSelect.append(option);
+        });
+        const currentYear = new Date().getFullYear();
+        for (let year = currentYear - 5; year <= currentYear + 5; year++) {
+          const option = document.createElement("option");
+          option.value = String(year);
+          option.textContent = String(year);
+          yearSelect.append(option);
+        }
+        addMoodButtons($(".mood-list[data-scope='week']"), "week");
+        addMoodButtons($(".mood-list[data-scope='day']"), "day");
+        addWaterButtons($("#week-water"), "week");
+        addWaterButtons($("#day-water"), "day");
+        renderAgenda();
+      }
+
+      initializeControls();
+      render();
+
+      document.addEventListener("input", event => {
+        const element = event.target;
+        if (element.matches("[data-persist]")) persistField(element);
+        if (element.closest("#todo-list")) saveTodos();
+      });
+      document.addEventListener("change", event => {
+        const element = event.target;
+        if (element.matches("[data-persist]")) persistField(element);
+        if (element.closest("#todo-list")) saveTodos();
+      });
+      document.addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        if (button.matches("[data-view-button]")) {
+          activeView = button.dataset.viewButton;
+          render();
+        } else if (button.matches(".day-chip, .day-open")) {
+          const row = button.closest(".day-row");
+          selectedDayIndex = Number(row.dataset.day);
+          if (button.matches(".day-open")) activeView = "day";
+          render();
+        } else if (button.matches("[data-mood]")) {
+          const container = button.closest("[data-scope]");
+          saveCollection(container.dataset.scope, container.dataset.key, () => button.dataset.mood);
+          $$("[data-mood]", container).forEach(moodButton => moodButton.setAttribute("aria-pressed", String(moodButton === button)));
+        } else if (button.matches("[data-drop]")) {
+          const container = button.closest("[data-water-scope]");
+          const selected = $$("[data-drop][aria-pressed='true']", container).map(drop => Number(drop.dataset.drop));
+          const index = Number(button.dataset.drop);
+          const next = selected.includes(index) ? selected.filter(value => value !== index) : [...selected, index];
+          saveCollection(container.dataset.waterScope, "water", () => next);
+          $$("[data-drop]", container).forEach(drop => drop.setAttribute("aria-pressed", String(next.includes(Number(drop.dataset.drop)))));
+        } else if (button.id === "add-todo") {
+          const todoList = $("#todo-list");
+          todoList.append(makeTodoRow({ text: "", done: false }, todoList.children.length));
+          saveTodos();
+          $("input[type='text']:last-of-type", todoList).focus();
+        } else if (button.id === "back-to-week") {
+          activeView = "week";
+          render();
+        }
+      });
+
+      $("#prev-week").addEventListener("click", () => { selectedDate.setDate(selectedDate.getDate() - 7); render(); });
+      $("#next-week").addEventListener("click", () => { selectedDate.setDate(selectedDate.getDate() + 7); render(); });
+      datePicker.addEventListener("change", () => {
+        if (!datePicker.value) return;
+        const [year, month, day] = datePicker.value.split("-").map(Number);
+        selectedDate = new Date(year, month - 1, day);
+        selectedDayIndex = 0;
+        render();
+      });
+      monthSelect.addEventListener("change", () => {
+        selectedDate = new Date(Number(yearSelect.value), Number(monthSelect.value), 1);
+        selectedDayIndex = 0;
+        render();
+      });
+      yearSelect.addEventListener("change", () => {
+        selectedDate = new Date(Number(yearSelect.value), Number(monthSelect.value), 1);
+        selectedDayIndex = 0;
+        render();
+      });
+      $("#reset-current").addEventListener("click", () => {
+        const scope = activeView === "day" ? "day" : "week";
+        const period = scope === "day" ? "il giorno selezionato" : "la settimana selezionata";
+        if (!window.confirm(`Vuoi davvero svuotare ${period}? Questa azione non si può annullare.`)) return;
+        localStorage.removeItem(storageKey(scope, scopeIdentifier(scope)));
+        render();
+      });
+      $("#print-planner").addEventListener("click", () => window.print());
+    })();
+  </script>
+</body>
+</html>
